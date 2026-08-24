@@ -16,11 +16,13 @@ import (
 var install bool
 var nbdURL string
 var asifDiskImage bool
+var stackDiskImage bool
 
 func init() {
 	flag.BoolVar(&install, "install", false, "run command as install mode")
 	flag.StringVar(&nbdURL, "nbd-url", "", "nbd url (e.g. nbd+unix:///export?socket=nbd.sock)")
 	flag.BoolVar(&asifDiskImage, "asif", false, "use ASIF disk image instead of raw")
+	flag.BoolVar(&stackDiskImage, "stack", false, "back the VM with a DiskImageKit stack (base + cache + overlay). Guest writes go to the overlay, which is recreated on each run")
 }
 
 func main() {
@@ -33,6 +35,9 @@ func main() {
 
 func run(ctx context.Context) error {
 	if install {
+		if stackDiskImage {
+			return errors.New("-stack cannot be combined with -install: the installer has to write to the base disk image")
+		}
 		return installMacOS(ctx)
 	}
 	return runVM(ctx)
@@ -164,6 +169,14 @@ func createBlockDeviceConfiguration(ctx context.Context, diskPath string) (*vz.V
 		if !os.IsExist(err) {
 			return nil, fmt.Errorf("failed to create disk image: %w", err)
 		}
+	}
+
+	if stackDiskImage {
+		attachment, err := createStackedDiskAttachment(diskPath, GetDiskImageCachePath(), GetDiskImageOverlayPath())
+		if err != nil {
+			return nil, fmt.Errorf("failed to create stacked disk image: %w", err)
+		}
+		return vz.NewVirtioBlockDeviceConfiguration(attachment)
 	}
 
 	attachment, err := vz.NewDiskImageStorageDeviceAttachment(
@@ -368,8 +381,11 @@ func retrieveNetworkBlockDeviceStorageDeviceAttachment(storages []vz.StorageDevi
 
 func createDiskImage(ctx context.Context, diskpath string, size int64) error {
 	if asifDiskImage {
-		if err := vz.CreateSparseDiskImage(ctx, diskpath, size); err != nil {
-			return err
+		if err := createASIFDiskImage(diskpath, size); err != nil {
+			log.Printf("falling back asif disk image creation to diskutil: %v", err)
+			if err := vz.CreateSparseDiskImage(ctx, diskpath, size); err != nil {
+				return err
+			}
 		}
 		return nil
 	}

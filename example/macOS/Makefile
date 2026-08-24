@@ -1,3 +1,8 @@
+# Set TAGS=diskimagekit to build the DiskImageKit paths (-asif, -stack).
+# Requires macOS 27, the macOS 27 SDK, and `go generate ./cmd/build-disk-image-kit`
+# in the repository root.
+TAGS ?=
+
 .PHONY: all
 all: build codesign
 
@@ -7,4 +12,4 @@ codesign:
 
 .PHONY: build
 build:
-	go build -o virtualization .
+	go build -tags=$(TAGS) -o virtualization .

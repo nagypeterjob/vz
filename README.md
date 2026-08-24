@@ -110,6 +110,24 @@ There are two items to check.
 1. API is compatible with the version of macOS
 2. The binary was built with the API enabled
 
+## DiskImageKit support
+
+DiskImageKit is a Swift-only framework available on macOS 27 and newer. The 
+Go binding is opt-in so that normal builds continue to work with
+older macOS SDKs. Binaries built with the tag require macOS 27 or newer at
+launch.
+
+Generate the Swift bridge with Xcode 27, then build with the `diskimagekit` tag:
+
+```console
+go generate ./cmd/build-disk-image-kit
+go test -tags=diskimagekit .
+```
+
+The binding supports creating RAW and ASIF images, opening and inspecting
+images, resizing images, building cache and overlay stacks, appending existing
+layers, and creating a `VZDiskImageStorageDeviceAttachment` from an open image.
+
 ## Knowledge for the Apple Virtualization.framework
 
 There is a lot of knowledge required to use this Apple Virtualization.framework, but the information is too scattered and very difficult to understand. In most cases, this can be found in [the official documentation](https://developer.apple.com/documentation/virtualization?language=objc). However, the Linux kernel knowledge required to use the feature provided by this framework is not documented. Therefore, I have compiled the knowledge I have gathered so far into this wiki.

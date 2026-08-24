@@ -30,6 +30,16 @@ func GetDiskImagePath() string {
 	return filepath.Join(GetVMBundlePath(), "Disk.img")
 }
 
+// GetDiskImageCachePath gets a path for the cache layer of a stacked disk image.
+func GetDiskImageCachePath() string {
+	return filepath.Join(GetVMBundlePath(), "Cache.asif")
+}
+
+// GetDiskImageOverlayPath gets a path for the overlay layer of a stacked disk image.
+func GetDiskImageOverlayPath() string {
+	return filepath.Join(GetVMBundlePath(), "Overlay.asif")
+}
+
 // GetHardwareModelPath gets a path for hardware model.
 func GetHardwareModelPath() string {
 	return filepath.Join(GetVMBundlePath(), "HardwareModel")
