@@ -477,6 +477,16 @@ func Test_macOSBuildTargetAvailable(t *testing.T) {
 			version:           13,
 			maxAllowedVersion: 130000, // __MAC_13_0
 		},
+		{
+			version:           27,
+			maxAllowedVersion: 260000,
+			wantErr:           true,
+			wantErrMsg:        wantErrMsgFor(27, 260000),
+		},
+		{
+			version:           27,
+			maxAllowedVersion: 270000, // __MAC_27_0
+		},
 	}
 	for _, tc := range cases {
 		prefix := "valid"
